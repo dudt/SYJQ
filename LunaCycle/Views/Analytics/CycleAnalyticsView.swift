@@ -1,0 +1,229 @@
+import SwiftUI
+import SwiftData
+
+/// 周期数据分析与自适应模型研判视图
+public struct CycleAnalyticsView: View {
+    @Query(sort: \PeriodLog.startDate, order: .forward) private var periodLogs: [PeriodLog]
+
+    private var calculator: CycleCalculator {
+        CycleCalculator(logs: periodLogs)
+    }
+
+    public var body: some View {
+        NavigationView {
+            ScrollView {
+                VStack(spacing: 16) {
+                    // 1. 自适应模型精度横幅
+                    accuracyBanner
+
+                    // 2. 核心四大指标面板
+                    metricsGrid
+
+                    // 3. 未来 6 个月智能预警与排卵期预判
+                    futurePredictionsCard
+
+                    // 4. 周期相阶段与受孕率基准表
+                    fertilityOverviewCard
+
+                    // 5. 历史记录趋势列表
+                    historyTimelineCard
+                }
+                .padding(16)
+            }
+            .background(Color(uiColor: .systemGroupedBackground))
+            .navigationTitle("数据研判")
+        }
+    }
+
+    // MARK: - Subviews
+
+    private var accuracyBanner: some View {
+        ModernCard {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(Color.blue.opacity(0.12))
+                        .frame(width: 48, height: 48)
+
+                    Image(systemName: "cpu")
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundColor(.blue)
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("自适应推算状态")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(.secondary)
+
+                    Text(calculator.accuracyRating)
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundColor(.primary)
+
+                    Text("记录历史越多，指数移动加权算法 (EMA) 预测越精准。")
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                }
+            }
+        }
+    }
+
+    private var metricsGrid: some View {
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+            StatCard(
+                title: "平均周期天数",
+                value: "\(calculator.calculatedCycleLength) 天",
+                subtitle: "基于历史加权演算",
+                sfSymbol: "arrow.triangle.2.circlepath",
+                accentColor: .purple
+            )
+
+            StatCard(
+                title: "平均行经时长",
+                value: "\(calculator.calculatedPeriodLength) 天",
+                subtitle: "行经维持天数",
+                sfSymbol: "drop.fill",
+                accentColor: Color(red: 0.90, green: 0.35, blue: 0.40)
+            )
+
+            StatCard(
+                title: "周期规律度",
+                value: "\(calculator.regularityScore) 分",
+                subtitle: calculator.regularityScore > 80 ? "属于高度稳定周期" : "存在轻微波动",
+                sfSymbol: "chart.bar.fill",
+                accentColor: .green
+            )
+
+            StatCard(
+                title: "已归档记录",
+                value: "\(periodLogs.count) 次",
+                subtitle: "样本周期总数",
+                sfSymbol: "doc.text.fill",
+                accentColor: .orange
+            )
+        }
+    }
+
+    private var futurePredictionsCard: some View {
+        ModernCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Image(systemName: "calendar.badge.clock")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundColor(.purple)
+                    Text("未来 6 个月预判窗口")
+                        .font(.system(size: 15, weight: .bold))
+                    Spacer()
+                }
+
+                let predictions = calculator.predictFuturePeriodStarts(count: 6)
+                if predictions.isEmpty {
+                    Text("请先导入或记录至少一次月经历史，激活智能推算。")
+                        .font(.system(size: 13))
+                        .foregroundColor(.secondary)
+                } else {
+                    VStack(spacing: 8) {
+                        ForEach(Array(predictions.enumerated()), id: \.offset) { index, date in
+                            HStack {
+                                Text("预计第 \(index + 1) 个周期")
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundColor(.secondary)
+                                Spacer()
+                                Text(dateFormatter.string(from: date))
+                                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                                    .foregroundColor(.primary)
+                            }
+                            if index < predictions.count - 1 {
+                                Divider()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var fertilityOverviewCard: some View {
+        ModernCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundColor(Color(red: 0.55, green: 0.27, blue: 0.68))
+                    Text("各阶段怀孕几率矩阵")
+                        .font(.system(size: 15, weight: .bold))
+                    Spacer()
+                }
+
+                VStack(spacing: 8) {
+                    fertilityRow(phase: .menstrual)
+                    Divider()
+                    fertilityRow(phase: .follicular)
+                    Divider()
+                    fertilityRow(phase: .fertile)
+                    Divider()
+                    fertilityRow(phase: .ovulation)
+                    Divider()
+                    fertilityRow(phase: .luteal)
+                }
+            }
+        }
+    }
+
+    private func fertilityRow(phase: CyclePhase) -> some View {
+        HStack {
+            PhaseBadge(phase: phase)
+            Spacer()
+            Text(phase.pregnancyProbabilityText)
+                .font(.system(size: 12, weight: .bold))
+                .foregroundColor(phase.color)
+        }
+    }
+
+    private var historyTimelineCard: some View {
+        ModernCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Image(systemName: "clock.arrow.circlepath")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundColor(.blue)
+                    Text("历史日志归档 (\(periodLogs.count))")
+                        .font(.system(size: 15, weight: .bold))
+                    Spacer()
+                }
+
+                if periodLogs.isEmpty {
+                    Text("暂无历史记录，点击上方导入历史即可开启算法训练。")
+                        .font(.system(size: 13))
+                        .foregroundColor(.secondary)
+                } else {
+                    VStack(spacing: 10) {
+                        ForEach(periodLogs.reversed()) { log in
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("\(dateFormatter.string(from: log.startDate)) ~ \(dateFormatter.string(from: log.endDate))")
+                                        .font(.system(size: 13, weight: .bold))
+                                    Text("流量: \(log.flowRateText) • \(log.crampsText)")
+                                        .font(.system(size: 11))
+                                        .foregroundColor(.secondary)
+                                }
+
+                                Spacer()
+
+                                Text("\(log.durationDays) 天")
+                                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                                    .foregroundColor(Color(red: 0.90, green: 0.35, blue: 0.40))
+                            }
+                            Divider()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var dateFormatter: DateFormatter {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy年MM月dd日"
+        return formatter
+    }
+}

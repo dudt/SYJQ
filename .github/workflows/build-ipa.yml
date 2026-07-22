@@ -1,0 +1,61 @@
+name: Build LunaCycle IPA
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build & Export IPA
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode Version
+        run: |
+          sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Create Dummy Payload & Self-Signed Cert Environment
+        run: |
+          mkdir -p build/LunaCycle.xcarchive/Products/Applications
+
+      - name: Build Archive (Unsigned for Sideloading)
+        run: |
+          xcodebuild archive \
+            -project LunaCycle.xcodeproj \
+            -scheme LunaCycle \
+            -sdk iphoneos \
+            -configuration Release \
+            -archivePath build/LunaCycle.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES
+
+      - name: Package IPA Directly
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -r build/LunaCycle.xcarchive/Products/Applications/LunaCycle.app build/ipa/Payload/
+          cd build/ipa
+          zip -r LunaCycle.ipa Payload
+          echo "IPA packaging complete!"
+          ls -lh LunaCycle.ipa
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LunaCycle-Unsigned-IPA
+          path: build/ipa/LunaCycle.ipa
+          retention-days: 30

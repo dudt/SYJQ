@@ -1,0 +1,18 @@
+name: LunaCycle
+targets:
+  LunaCycle:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources: [LunaCycle]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_NSFaceIDUsageDescription: "LunaCycle 需要使用 Face ID 保护您的私密生理期数据。"
+      INFOPLIST_KEY_CFBundleDisplayName: "LunaCycle"
+      INFOPLIST_KEY_UILaunchStoryboardName: ""
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+      TARGETED_DEVICE_FAMILY: "1,2"
+      PRODUCT_BUNDLE_IDENTIFIER: "com.lunacycle.app"
+      SWIFT_VERSION: "5.9"
+      CODE_SIGNING_ALLOWED: NO
+      CODE_SIGNING_REQUIRED: NO
