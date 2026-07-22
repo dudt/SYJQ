@@ -3,15 +3,15 @@ import SwiftData
 
 @Model
 public final class PeriodLog {
-    public var id: UUID
-    public var startDate: Date
-    public var endDate: Date
-    public var flowRateRaw: Int
-    public var crampsSeverityRaw: Int
-    public var bbtTemperature: Double
-    public var symptomsJoined: String
-    public var notes: String
-    public var createdAt: Date
+    public var id: UUID = UUID()
+    public var startDate: Date = Date()
+    public var endDate: Date = Date()
+    public var flowRateRaw: Int = 2
+    public var crampsSeverityRaw: Int = 0
+    public var bbtTemperature: Double = 36.5
+    public var symptomsJoined: String = ""
+    public var notes: String = ""
+    public var createdAt: Date = Date()
 
     public init(
         id: UUID = UUID(),

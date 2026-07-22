@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import LocalAuthentication
+import UIKit
 
 /// 应用设置与隐私控制视图
 public struct SettingsView: View {
@@ -25,7 +26,7 @@ public struct SettingsView: View {
                             Text("Face ID / 生物识别应用锁")
                         }
                     }
-                    .onChange(of: isBiometricEnabled) { newValue in
+                    .onChange(of: isBiometricEnabled) { oldValue, newValue in
                         if newValue {
                             authenticateWithBiometrics()
                         }

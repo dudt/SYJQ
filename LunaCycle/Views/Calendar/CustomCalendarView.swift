@@ -1,5 +1,17 @@
 import SwiftUI
 import SwiftData
+import UIKit
+
+/// 辅助识别日历单元格数据的哈希实体
+public struct CalendarDayItem: Identifiable, Hashable {
+    public let id: Int
+    public let date: Date?
+
+    public init(id: Int, date: Date?) {
+        self.id = id
+        self.date = date
+    }
+}
 
 /// 交互式生理期全景日历视图
 public struct CustomCalendarView: View {
@@ -163,8 +175,8 @@ public struct CustomCalendarView: View {
             // 日期单元格
             let days = daysInMonth(for: currentMonth)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: 8) {
-                ForEach(days, id: \.self) { date in
-                    if let date = date {
+                ForEach(days) { item in
+                    if let date = item.date {
                         dateCell(for: date)
                     } else {
                         Color.clear
@@ -181,13 +193,14 @@ public struct CustomCalendarView: View {
     }
 
     /// 单个日期单元格
+    @ViewBuilder
     private func dateCell(for date: Date) -> some View {
         let phase = calculator.getPhase(for: date)
         let isSelected = Calendar.current.isDate(date, inSameDayAs: selectedDate)
         let isToday = Calendar.current.isDateInToday(date)
         let dayNum = Calendar.current.component(.day, from: date)
 
-        return Button(action: { selectedDate = date }) {
+        Button(action: { selectedDate = date }) {
             VStack(spacing: 3) {
                 Text("\(dayNum)")
                     .font(.system(size: 14, weight: isSelected || isToday ? .bold : .medium, design: .rounded))
@@ -314,7 +327,7 @@ public struct CustomCalendarView: View {
         }
     }
 
-    private func daysInMonth(for date: Date) -> [Date?] {
+    private func daysInMonth(for date: Date) -> [CalendarDayItem] {
         let calendar = Calendar.current
         guard let monthInterval = calendar.dateInterval(of: .month, for: date),
               let firstDayOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: date)) else {
@@ -324,18 +337,27 @@ public struct CustomCalendarView: View {
         let weekday = calendar.component(.weekday, from: firstDayOfMonth) - 1 // 0: Sunday
         let numberOfDays = calendar.range(of: .day, in: .month, for: date)?.count ?? 30
 
-        var days: [Date?] = Array(repeating: nil, count: weekday)
+        var items: [CalendarDayItem] = []
+        var index = 0
+
+        for _ in 0..<weekday {
+            items.append(CalendarDayItem(id: index, date: nil))
+            index += 1
+        }
+
         for day in 0..<numberOfDays {
             if let dayDate = calendar.date(byAdding: .day, value: day, to: firstDayOfMonth) {
-                days.append(dayDate)
+                items.append(CalendarDayItem(id: index, date: dayDate))
+                index += 1
             }
         }
 
-        while days.count % 7 != 0 {
-            days.append(nil)
+        while items.count % 7 != 0 {
+            items.append(CalendarDayItem(id: index, date: nil))
+            index += 1
         }
 
-        return days
+        return items
     }
 
     private var monthYearFormatter: DateFormatter {

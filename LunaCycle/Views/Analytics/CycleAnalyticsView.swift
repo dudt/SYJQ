@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 /// 周期数据分析与自适应模型研判视图
 public struct CycleAnalyticsView: View {

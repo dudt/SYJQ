@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// 现代优雅微光卡片组件
 public struct ModernCard<Content: View>: View {

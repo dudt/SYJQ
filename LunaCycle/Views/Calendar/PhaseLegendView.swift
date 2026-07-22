@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// 生理周期阶段与受孕率说明图例视图 (无 Emoji)
 public struct PhaseLegendView: View {
