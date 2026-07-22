@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 /// 月经记录表单 (支持选择开始日期到结束日期，即几号到几号)
 public struct PeriodLogSheet: View {
@@ -71,6 +72,7 @@ public struct PeriodLogSheet: View {
                         ForEach(allSymptoms, id: \.self) { symptom in
                             let isSelected = selectedSymptoms.contains(symptom)
                             Button(action: {
+                                triggerHaptic()
                                 if isSelected {
                                     selectedSymptoms.remove(symptom)
                                 } else {
@@ -110,6 +112,7 @@ public struct PeriodLogSheet: View {
 
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") {
+                        triggerHaptic()
                         saveLog()
                         dismiss()
                     }
@@ -136,5 +139,10 @@ public struct PeriodLogSheet: View {
             notes: notes
         )
         modelContext.insert(newLog)
+    }
+
+    private func triggerHaptic() {
+        let generator = UIImpactFeedbackGenerator(style: .medium)
+        generator.impactOccurred()
     }
 }

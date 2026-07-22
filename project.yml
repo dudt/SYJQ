@@ -7,7 +7,7 @@ targets:
   LunaCycle:
     type: application
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "26.0"
     sources: [LunaCycle]
     settings:
       GENERATE_INFOPLIST_FILE: YES

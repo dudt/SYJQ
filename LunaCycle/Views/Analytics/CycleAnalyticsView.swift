@@ -1,8 +1,9 @@
 import SwiftUI
 import SwiftData
 import UIKit
+import Charts
 
-/// 周期数据分析与自适应模型研判视图
+/// 周期数据分析与自适应模型研判视图 (集成 iOS 18/26 现代原生 Charts 图表与触觉反馈)
 public struct CycleAnalyticsView: View {
     @Query(sort: \PeriodLog.startDate, order: .forward) private var periodLogs: [PeriodLog]
 
@@ -20,13 +21,16 @@ public struct CycleAnalyticsView: View {
                     // 2. 核心四大指标面板
                     metricsGrid
 
-                    // 3. 未来 6 个月智能预警与排卵期预判
+                    // 3. 现代交互式可视化图表 (iOS Charts 引擎)
+                    chartsVisualizationSection
+
+                    // 4. 未来 6 个月智能预警与排卵期预判
                     futurePredictionsCard
 
-                    // 4. 周期相阶段与受孕率基准表
+                    // 5. 周期相阶段与受孕率基准表
                     fertilityOverviewCard
 
-                    // 5. 历史记录趋势列表
+                    // 6. 历史记录趋势列表
                     historyTimelineCard
                 }
                 .padding(16)
@@ -101,6 +105,86 @@ public struct CycleAnalyticsView: View {
                 sfSymbol: "doc.text.fill",
                 accentColor: .orange
             )
+        }
+    }
+
+    /// 原生 Apple Charts 图表引擎区域
+    private var chartsVisualizationSection: some View {
+        VStack(spacing: 16) {
+            // 柱状图：历史行经天数趋势图
+            ModernCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Image(systemName: "chart.bar.xaxis")
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundColor(Color(red: 0.90, green: 0.35, blue: 0.40))
+                        Text("历史行经时长柱状图")
+                            .font(.system(size: 15, weight: .bold))
+                        Spacer()
+                    }
+
+                    if periodLogs.isEmpty {
+                        Text("暂无数据可用于绘制图表，请录入经期记录。")
+                            .font(.system(size: 13))
+                            .foregroundColor(.secondary)
+                            .padding(.vertical, 20)
+                    } else {
+                        Chart(periodLogs) { log in
+                            BarMark(
+                                x: .value("记录日期", dateFormatterShort.string(from: log.startDate)),
+                                y: .value("持续天数", log.durationDays)
+                            )
+                            .foregroundStyle(
+                                LinearGradient(
+                                    colors: [Color(red: 0.90, green: 0.35, blue: 0.40), Color(red: 0.95, green: 0.60, blue: 0.65)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                            .cornerRadius(6)
+                        }
+                        .frame(height: 160)
+                    }
+                }
+            }
+
+            // 折线图：基础体温 (BBT) 变化曲线图
+            ModernCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Image(systemName: "waveform.path.ecg")
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundColor(.blue)
+                        Text("基础体温 (BBT) 趋势曲线")
+                            .font(.system(size: 15, weight: .bold))
+                        Spacer()
+                    }
+
+                    if periodLogs.isEmpty {
+                        Text("暂无数据可用于绘制体温曲线。")
+                            .font(.system(size: 13))
+                            .foregroundColor(.secondary)
+                            .padding(.vertical, 20)
+                    } else {
+                        Chart(periodLogs) { log in
+                            LineMark(
+                                x: .value("日期", dateFormatterShort.string(from: log.startDate)),
+                                y: .value("体温 ℃", log.bbtTemperature)
+                            )
+                            .foregroundStyle(.blue)
+                            .interpolationMethod(.catmullRom)
+
+                            PointMark(
+                                x: .value("日期", dateFormatterShort.string(from: log.startDate)),
+                                y: .value("体温 ℃", log.bbtTemperature)
+                            )
+                            .foregroundStyle(.purple)
+                        }
+                        .chartYScale(domain: 35.8...37.5)
+                        .frame(height: 160)
+                    }
+                }
+            }
         }
     }
 
@@ -225,6 +309,12 @@ public struct CycleAnalyticsView: View {
     private var dateFormatter: DateFormatter {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy年MM月dd日"
+        return formatter
+    }
+
+    private var dateFormatterShort: DateFormatter {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MM/dd"
         return formatter
     }
 }
