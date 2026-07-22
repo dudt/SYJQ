@@ -1,4 +1,8 @@
 name: LunaCycle
+options:
+  projectFormat: Xcode15.0
+  developmentLanguage: zh-Hans
+
 targets:
   LunaCycle:
     type: application

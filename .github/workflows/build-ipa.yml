@@ -16,20 +16,16 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Select Xcode Version
-        run: |
-          sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer
-          xcodebuild -version
-
       - name: Install XcodeGen
-        run: brew install xcodegen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
+        run: |
+          brew install xcodegen
 
       - name: Generate Xcode Project
-        run: xcodegen generate
-
-      - name: Create Dummy Payload & Self-Signed Cert Environment
         run: |
-          mkdir -p build/LunaCycle.xcarchive/Products/Applications
+          xcodegen generate
 
       - name: Build Archive (Unsigned for Sideloading)
         run: |
@@ -44,12 +40,12 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             AD_HOC_CODE_SIGNING_ALLOWED=YES
 
-      - name: Package IPA Directly
+      - name: Package IPA File
         run: |
           mkdir -p build/ipa/Payload
-          cp -r build/LunaCycle.xcarchive/Products/Applications/LunaCycle.app build/ipa/Payload/
+          cp -R build/LunaCycle.xcarchive/Products/Applications/LunaCycle.app build/ipa/Payload/
           cd build/ipa
-          zip -r LunaCycle.ipa Payload
+          zip -qr LunaCycle.ipa Payload
           echo "IPA packaging complete!"
           ls -lh LunaCycle.ipa
 
