@@ -1,6 +1,6 @@
 name: LunaCycle
 options:
-  projectFormat: Xcode15.0
+  objectVersion: 56
   developmentLanguage: zh-Hans
 
 targets:
