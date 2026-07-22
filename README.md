@@ -1,6 +1,6 @@
-# 🌸 LunaCycle - iOS 智能自适应经期与生理周期记录应用 (iOS 16+)
+# 🌸 LunaCycle - iOS 智能自适应经期与生理周期记录应用 (iOS 17+)
 
-LunaCycle 是一款专为 iOS 平台打造的优雅、隐私极佳且功能全面的生理期与受孕率跟踪应用。应用采用 **SwiftUI** 与 **SwiftData** 开发（兼容最低 iOS 16 系统），内置**指数移动加权自适应推算引擎（EMA）**，实现**“用户越使用，推算越精准”**。
+LunaCycle 是一款专为 iOS 平台打造的优雅、隐私极佳且功能全面的生理期与受孕率跟踪应用。应用采用 **SwiftUI** 与 Apple 现代持久化框架 **SwiftData** 开发（兼容 iOS 17.0+ 系统），内置**指数移动加权自适应推算引擎（EMA）**，实现**“用户越使用，推算越精准”**。
 
 结合 GitHub Actions 自动化编译工作流，只需将本仓库推送至 GitHub，系统即可**自动完成 Xcode 编译打包并出包为 `.ipa` 文件**，可直接下载并使用 **AltStore, Sideloadly, TrollStore, LiveContainer 或 Signum** 自签名安装到 iPhone 上。
 
